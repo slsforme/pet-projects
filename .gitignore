@@ -1,0 +1,8 @@
+data/
+node_modules/
+*.bak
+.mypy_cache/
+.env
+certs/
+pgadmin/
+servers.json
