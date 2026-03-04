@@ -1,0 +1,124 @@
+version: '3.8'
+
+services:
+  pf-bundle-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pf-bundle-monitor
+    depends_on:
+      - kafka
+      - redis
+      - postgres
+    environment:
+      - KAFKA_BROKERS=kafka:9092
+      - KAFKA_HOST=kafka
+      - KAFKA_PORT=9092
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=band4Bandfrqyywudsu
+      - DATABASE_URL=postgresql://postgres:band4Bandfrqyywudsu@postgres:5432/pfbundle
+      - NODE_ENV=production
+      - SOLANA_MONITOR_THREADS=32
+      - UV_THREADPOOL_SIZE=32
+      - CLI_PASSWORD=password123
+    ports:
+      - "3000:3000"
+    labels:
+      - "nginx.domain=pf-bundle-monitor.localhost"
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          cpus: '16'
+          memory: 64G
+        reservations:
+          cpus: '4'
+          memory: 16G
+    privileged: true
+    volumes:
+      - ./exported-data/logs:/usr/pf-bundle-monitor/logs
+    init: true
+    restart: always 
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - pf-bundle-monitor
+    labels:
+      - "nginx.domain=localhost"  
+    restart: always 
+
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: band4Bandfrqyywudsu
+      POSTGRES_DB: pfbundle
+    restart: always
+
+  zookeeper:
+    image: wurstmeister/zookeeper:latest
+    container_name: zookeeper
+    ports:
+      - "2181:2181"  
+    networks:
+      - app-network
+    restart: always
+
+  kafka:
+    image: wurstmeister/kafka:latest
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG4J_LOGGERS: "kafka=ERROR,kafka.controller=ERROR,kafka.log=ERROR,kafka.server=ERROR,kafka.zookeeper=ERROR"
+      KAFKA_LOG4J_ROOT_LOGLEVEL: ERROR
+    depends_on:
+      - zookeeper
+    networks:
+      - app-network
+    restart: always
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-network
+    command: ["redis-server", "--requirepass", "band4Bandfrqyywudsu"]
+    restart: always
+
+networks:
+  app-network:
+    name: app-network
+    driver: bridge
+
+volumes:
+  redis-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./redis-data  
+

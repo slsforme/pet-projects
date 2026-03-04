@@ -1,0 +1,18 @@
+[nodes]
+rpc_url = "http://rpc.corvus-labs.io/?api-key=dFa7fd2-f0Bd6ec-84fAa3e"  # For REST / GraphQL APIs
+grpc_url = "http://grpc.corvus-labs.io:10101/"  # If GRPC throws exception: delete port or slash after url 
+backup_rpc_url = "http://new-york.rpc.pinnaclenode.com/"
+backup_grpc_url = "http://frankfurt.grpc.pinnaclenode.com/"
+
+[time]
+cache_expiration_min = 60 # Timeout for removing token from pump.fun monitor in minutes
+bonding_curve_percent = 4 # Percentage of Bonding Curve Progress to remove pump.fun Token from monitor
+token_prices_fetching_min = 30 # Interval between retrieving Token Prices (SOL, JUP and RAY) from API
+
+[api]
+price_api = "https://api.binance.com/api/v3/ticker/price?symbol=" # API HTTP URL for retrieving SOL & JUP & RAY prices 
+
+
+
+
+
